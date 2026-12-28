@@ -9,8 +9,12 @@ draft: false
 ---
 
 {{< changelog >}}
+
+2026/12/28
+: <kbd>LControl</kbd> &lt;-&gt; <kbd>CapsLock</kbd> の入れ替え説明表の3行目で `0x03` の位置がビッグエンディアンになっていたのをリトルエンディアンに修正。Windowsワンライナーを追加。
+
 2020/06/13
-: <kbd>LControl</kbd> &lt;-&gt; <kbd>CapsLock</kbd> の入れ替え説明表で `0x001D` と `0x003A` が逆になっていたのを修正
+: <kbd>LControl</kbd> &lt;-&gt; <kbd>CapsLock</kbd> の入れ替え説明表で `0x001D` と `0x003A` が逆になっていたのを修正
 
 2018/11/12
 : 初版
@@ -52,7 +56,7 @@ Registry path:  `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard La
 | ---          | ---                                                                        |
 | `0x00000000` | Header: Version. Set to all zeroes.                                        |
 | `0x00000000` | Header: Flags Set to all zeroes.                                           |
-| `0x00000003` | Three entries in the map (including null entry).                           |
+| `0x03000000` | Three entries in the map (including null entry).                           |
 | `0x1D003A00` | <kbd>Left Control</kbd> → <kbd>CapsLock</kbd> (`0x001D` → `0x003A`)      |
 | `0x3A001D00` | <kbd>CapsLock</kbd> → <kbd>Left Control</kbd> (`0x003A` → `0x001D`)      |
 | `0x00000000` | Null terminator.                                                           |
@@ -66,6 +70,12 @@ Registry path:  `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Keyboard La
                    1d,00,3a,00,\
                    3a,00,1d,00,\
                    00,00,00,00
+```
+
+管理者権限で開いたコマンドプロンプトまたは PowerShell で実行するコマンドは以下のとおりです。PC再起動後に反映されます。
+
+```cmd
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layout" /v "Scancode Map" /t REG_BINARY /d 0000000000000000030000001d003a003a001d0000000000 /f
 ```
 
 ここで注意しなければならないのが、Scancode Map のデータは[リトルエンディアン](https://ja.wikipedia.org/wiki/エンディアン "エンディアン - Wikipedia")で書かなければならないということです。順々に並ぶのではなく逆順で並んだデータなので一見すると理解しにくいですが、気をつけて下さい。またそれぞれの置き換え指定は「変換後のデータ、変換前のデータ」という順で並んでいるので、これを注意ポイントです。私は最初見事に混乱しました。
